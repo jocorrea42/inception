@@ -1,5 +1,4 @@
-all: host vol
-	sudo chmod 777 /var/run/docker.sock
+all:
 	@docker compose -f ./srcs/docker-compose.yml up -d --build
 
 host:
@@ -14,8 +13,8 @@ re:
 vol:
 	mkdir -p $(HOME)/data/mysql
 	mkdir -p $(HOME)/data/wordpress
-	sudo chown -R $(USER) $(HOME)/data
-	sudo chmod -R 777 $(HOME)/data
+	chown -R $(USER) $(HOME)/data
+	chmod -R 777 $(HOME)/data
 
 status :
 	@docker ps -a
@@ -26,6 +25,5 @@ clean:
 	docker rmi -f $$(docker images -qa);\
 	docker volume rm $$(docker volume ls -q);\
 	docker network rm $$(docker network ls -q);\
-	sudo rm -rf $(HOME)/data/
-
+	rm -rf $HOME/data
 .PHONY: all re down clean
