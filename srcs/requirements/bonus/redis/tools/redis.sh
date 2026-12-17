@@ -5,4 +5,6 @@ if [ ! -f "/etc/redis/redis.conf.bak" ]; then
     sed -i "s|# maxmemory <bytes>|maxmemory 2mb|g" /etc/redis/redis.conf
     sed -i "s|# maxmemory-policy noeviction|maxmemory-policy allkeys-lru|g" /etc/redis/redis.conf
 fi
+# Sin puerto publicado en el host (ver compose: solo expose interno);
+# protected-mode no es necesario para que WordPress conecte por la red interna.
 redis-server --protected-mode no

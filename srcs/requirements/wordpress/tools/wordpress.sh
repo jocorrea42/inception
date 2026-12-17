@@ -1,5 +1,16 @@
 #!/bin/sh
 
+# Esperar a MariaDB (ademas del healthcheck de compose) antes de instalar.
+attempts=0
+while ! php -r 'exit(@fsockopen("mariadb", 3306) ? 0 : 1);' 2>/dev/null; do
+	attempts=$((attempts + 1))
+	if [ "$attempts" -ge 30 ]; then
+		echo "MariaDB no responde tras 60s" >&2
+		exit 1
+	fi
+	sleep 2
+done
+
 if [ -f ./wp-config.php ]
 then
 	echo "wordpress already downloaded"
@@ -13,7 +24,7 @@ else
  	wp config create --dbname=$MYSQL_DATABASE --dbuser=$MYSQL_USER --dbpass=$MYSQL_PASSWORD --dbhost=mariadb --path=$WP_PATH --skip-check --allow-root
   	wp core install --path=$WP_PATH --url=$DOMAIN_NAME --title=$WP_TITLE --admin_user=$WP_USER --admin_password=$WP_PASSWORD --admin_email=$WP_EMAIL --skip-email --allow-root
  	wp theme install teluro --path=$WP_PATH --activate --allow-root
-  	wp user create correa correa@gmail.com --role=author --path=$WP_PATH --user_pass=$MYSQL_PASSWORD --allow-root
+  	wp user create correa correa@gmail.com --role=author --path=$WP_PATH --user_pass="${WP_AUTHOR_PASSWORD:-$WP_PASSWORD}" --allow-root
 ## redis ##
 	wp config set WP_REDIS_HOST redis --allow-root
  	wp config set WP_REDIS_PORT 6379 --raw --allow-root

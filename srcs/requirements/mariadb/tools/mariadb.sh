@@ -13,15 +13,16 @@ else
 mysql_secure_installation << _EOF_
 
 Y
-'$MYSQL_ROOT_PASSWORD'
-'$MYSQL_ROOT_PASSWORD'
+$MYSQL_ROOT_PASSWORD
+$MYSQL_ROOT_PASSWORD
 Y
 n
 Y
 Y
 _EOF_
 
-echo "GRANT ALL ON *.* TO 'root'@'%' IDENTIFIED BY '$MYSQL_ROOT_PASSWORD'; FLUSH PRIVILEGES;" | mysql -uroot
+# Sin GRANT a root@'%': root solo local (socket). El usuario de WordPress
+# recibe privilegios solo sobre su base de datos (siguiente linea).
 echo "CREATE DATABASE IF NOT EXISTS $MYSQL_DATABASE; GRANT ALL ON $MYSQL_DATABASE.* TO '$MYSQL_USER'@'%' IDENTIFIED BY '$MYSQL_PASSWORD'; FLUSH PRIVILEGES;" | mysql -u root
 fi
 

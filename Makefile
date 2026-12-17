@@ -1,29 +1,28 @@
-all:
+all: vol
 	@docker compose -f ./srcs/docker-compose.yml up -d --build
 
 host:
-	sudo sed -i 's|localhost|jocorrea.42.fr|g' /etc/hosts
+	@grep -q 'jocorrea.42.fr' /etc/hosts || echo '127.0.0.1 jocorrea.42.fr' | sudo tee -a /etc/hosts > /dev/null
 
 down:
 	@docker compose -f ./srcs/docker-compose.yml down
 
-re:
-	@docker compose -f srcs/docker-compose.yml up -d --build
+re: down all
 
 vol:
-	mkdir -p $(HOME)/data/mysql
-	mkdir -p $(HOME)/data/wordpress
-	chown -R $(USER) $(HOME)/data
-	chmod -R 777 $(HOME)/data
+	mkdir -p "$(HOME)/data/mysql"
+	mkdir -p "$(HOME)/data/wordpress"
+	chmod 755 "$(HOME)/data" "$(HOME)/data/mysql" "$(HOME)/data/wordpress"
 
-status :
-	@docker ps -a
+status:
+	@docker compose -f ./srcs/docker-compose.yml ps -a
 
+# Solo recursos de este proyecto compose (contenedores, red, volumenes e
+# imagenes construidas por el); nunca todo Docker del host.
 clean:
-	@docker stop $$(docker ps -qa);\
-	docker rm $$(docker ps -qa);\
-	docker rmi -f $$(docker images -qa);\
-	docker volume rm $$(docker volume ls -q);\
-	docker network rm $$(docker network ls -q);\
-	rm -rf $HOME/data
-.PHONY: all re down clean
+	@docker compose -f ./srcs/docker-compose.yml down -v --rmi local --remove-orphans
+
+fclean: clean
+	rm -rf "$(HOME)/data/mysql" "$(HOME)/data/wordpress"
+
+.PHONY: all re down clean fclean vol host status

@@ -4,8 +4,7 @@ services:
     build: ./requirements/nginx
     image: nginx
     depends_on:
-      - adminer
-      - redis
+      - wordpress
     ports:
       - 443:443
     volumes:
@@ -35,11 +34,19 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
 
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
   wordpress:
     container_name: wordpress
     image: wordpress
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     build:
       context: ./requirements/wordpress
       dockerfile: Dockerfile
@@ -54,6 +61,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       DOMAIN_NAME: ${DOMAIN_NAME}
+      WP_AUTHOR_PASSWORD: ${WP_AUTHOR_PASSWORD:-}
     volumes:
       - wordpress:/var/www/html
     networks:
@@ -86,8 +94,8 @@ services:
     image: redis
     depends_on:
       - wordpress
-    ports:
-     - '6379:6379'
+    expose:
+      - "6379"
     restart: always
     volumes:
       - wordpress:/var/www/html
@@ -125,7 +133,7 @@ services:
   website:
     container_name: website
     build: ./requirements/bonus/websites/.
-    image: website:42
+    image: website
     ports:
       - "3000:3000"
     networks:

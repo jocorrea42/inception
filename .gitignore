@@ -1,0 +1,6 @@
+# Secretos: nunca versionar .env reales (ver srcs/.env.example)
+.env
+**/.env
+!srcs/.env.example
+.DS_Store
+**/.DS_Store
